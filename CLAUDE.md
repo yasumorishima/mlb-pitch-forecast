@@ -20,6 +20,7 @@ This project is worked on in Claude Code cloud. The owner starts a session with 
 - 2026-11-01 (cloud): reachability measured (section below): live API GET/POST 200 from cloud, Release asset `meta.json` 200, Kaggle REST via `www.kaggle.com` 200, `kaggle` CLI fails.
 - 2026-11-06 (owner's PC session): lightgbm 4.5.0 → 4.6.0 and pyarrow 18.1.0 → 23.0.1 for two high Dependabot alerts (PLAN.md Development log has the checks). Serving builds from now on train with 4.6.0; the frozen test stays on 4.5.0 at its commit.
 - 2026-11-23 (cloud): added "Evaluation practice (評価の作法, 2026-11 addition)" from Anthropic "Building strong safety evaluations" (owner: 「今後の評価の糧にしたい」); no other section changed. Same addition in mlb-win-probability, npb-foreign-statcast, baseball-bayes, npb-prediction, mlb-data-pipeline, jev-baseball.
+- 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section (the question, the 2026 result as in RESULTS.md, the API link) with `docs/images/results_logloss.png` (parsed from the RESULTS.md table by `docs/make_readme_figs.py`) and `docs/images/example_prediction.png` (same script: GET the live API's example request, POST it back, plot the nine probabilities; request + answer saved in `docs/images/example_prediction.json`, fetched 2026-12-03 from cloud: CH 0.377 / FF 0.369, model "2026 before 2026-09-21"), plus a Mermaid flow. README's `FREEZE.md` → `FREEZE.json` (Next task 1, first half). Nothing under `serve/`, `src/` or `.github/` changed.
 
 ## Cloud reachability (measured 2026-11-01, cloud session)
 | Check | Result | Proof |
@@ -52,7 +53,7 @@ Lessons taken from Anthropic, "Building strong safety evaluations" (2026-11-13),
 - **A surprising number is a harness suspect first** (Savant label revisions, parity gates): re-check before any reading.
 
 ## Next tasks (in order)
-1. **Small fixes:** README says the plan is frozen in `FREEZE.md` — the file is `FREEZE.json`. `build-model.yml` cron comment says "does nothing outside March to September" but the guard runs March–October (`m < 3 || m > 10` → off). Fix both (comment/README only; no logic change).
+1. **Small fix:** (README `FREEZE.md` → `FREEZE.json` done 2026-12-03.) `build-model.yml` cron comment says "does nothing outside March to September" but the guard runs March–October (`m < 3 || m > 10` → off). Fix the comment (no logic change).
 2. **A cloud-checkable smoke test for `serve/api`:** a pytest that loads `model-latest` (public release assets), calls `predict.predict(predict.EXAMPLE)` (nine probabilities summing to 1, `data_through` present) and checks that the three kinds of bad input the README describes return 400 through `handler`. Add a workflow triggered on push/PR (not `workflow_dispatch`, which cloud cannot start) that runs it, so a PR touching `serve/` is checked before the merge redeploys the API.
 3. Nothing else is scheduled for this repo in the off-season. Do not start new modelling without a new pre-registration agreed with the owner.
 

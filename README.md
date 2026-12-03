@@ -1,8 +1,33 @@
 # Next-pitch forecast (MLB)
 
+## ひと目でわかる
+
+**問い**: ピッチャーが投げる前に、次の1球が何の球種（フォーシーム、スライダー、チェンジアップなど 9 種類）になるかを、どこまで予測できるか？ そして、スカウトが持っている「この投手はこのカウントでこれを投げがち」という配球表より良くなるのか？
+
+- **結果**: 2026 年のレギュラーシーズン全体で一度だけ採点したところ、機械学習モデルはスカウトの配球表より予測の外れが小さくなりました（事前に決めた2つの仮説がどちらも支持）。ただし球種を1つに絞って当たるのは 46% で、「次の球はかなり読めない。良くなったのは確率の付け方」というのが正直な結論です。
+- **使えるもの**: 無料の API（プログラムから呼ぶ窓口） https://mlb-pitch-forecast.vercel.app/api/predict 。場面（投手・打者・カウント・走者・この打席の配球など）を送ると、9 球種それぞれの確率が返ってきます。ブラウザで開くと、モデルの情報と送り方の例が見られます。
+
+![2026年の採点結果：モデルとスカウトの配球表の比較](docs/images/results_logloss.png)
+
+*「対数損失」は、確率で予測したときの外れ度合いの指標です（実際に来た球種に低い確率しか付けていないと大きくなる。小さいほど良い）。図は `python docs/make_readme_figs.py` が [RESULTS.md](RESULTS.md) の表を読み取って描いています（数字の手入力なし）。*
+
+![API の予測例：9 球種の確率](docs/images/example_prediction.png)
+
+*同じスクリプトが公開 API に GET で例の場面を聞き、それをそのまま POST して返ってきた確率を描いています（送った内容と答えは [docs/images/example_prediction.json](docs/images/example_prediction.json)、2026-12-03 取得）。*
+
+```mermaid
+flowchart LR
+  A["Baseball Savant の全投球データ<br>（2024〜2026）"] --> B["機械学習モデル<br>（LightGBM）"]
+  A --> C["スカウトの配球表<br>（比較の基準）"]
+  B --> D["2026 年を一度だけ採点<br>RESULTS.md"]
+  C --> D
+  B --> E["無料 API<br>9 球種の確率を返す"]
+```
+
+
 Before a pitch is thrown, how well can the next pitch type be predicted, and does a model add anything over the tables a scout already carries (a pitcher's usage by count and batter side, and by count and previous pitch)?
 
-The plan is pre-registered in [PLAN.md](PLAN.md). Development uses 2024 (history only) and 2025; the 2026 season is scored once, after the plan and code are frozen in `FREEZE.md`. After the test, the model is served as a free JSON API and retrained in season on GitHub Actions.
+The plan is pre-registered in [PLAN.md](PLAN.md). Development uses 2024 (history only) and 2025; the 2026 season is scored once, after the plan and code are frozen in `FREEZE.json`. After the test, the model is served as a free JSON API and retrained in season on GitHub Actions.
 
 **Result (2026, scored once after the freeze): both hypotheses SUPPORTED.** The model beats the scout tables by about 0.063 to 0.065 nats per pitch (log loss 1.231 vs 1.294 and 1.296), for 97.5% of 832 pitchers; it still names the right pitch type only 46% of the time. Details in [RESULTS.md](RESULTS.md).
 
