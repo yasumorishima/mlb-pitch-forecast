@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "23 11 * * *"   # daily; does nothing outside March to September
+    - cron: "23 11 * * *"   # daily; does nothing from November to February
 permissions:
   contents: write
 concurrency:

@@ -106,6 +106,10 @@ def clean(req):
             raise ValueError(f"{k} must be L or R")
     if not (0 <= out["balls"] <= 3 and 0 <= out["strikes"] <= 2):
         raise ValueError("balls must be 0-3 and strikes 0-2")
+    if not 0 <= out["outs"] <= 2:
+        raise ValueError("outs must be 0-2")
+    if min(out["inning"], out["pitch_number"], out["tto"]) < 1:
+        raise ValueError("inning, pitch_number and tto start at 1")
     for k in ("game_pitches", "batter_game_pitches"):
         v = req.get(k, [])
         if not isinstance(v, list) or len(v) > 400 or not all(isinstance(p, dict) for p in v):
@@ -170,11 +174,11 @@ class handler(BaseHTTPRequestHandler):
             return self._send(413 if n > MAX_BODY else 400, {"error": "send a JSON body (max 200 KB)"})
         try:
             req = clean(json.loads(self.rfile.read(n)))
-        except (ValueError, KeyError, TypeError, AttributeError) as e:
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:
             return self._send(400, {"error": "bad request", "detail": f"{e}"[:300]})
         try:
             out = predict(req)
-        except (ValueError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError, OverflowError) as e:
             return self._send(400, {"error": "bad request", "detail": f"{type(e).__name__}: {e}"[:300]})
         except Exception as e:  # noqa: BLE001
             return self._send(503, {"error": "artifacts unavailable", "detail": type(e).__name__})

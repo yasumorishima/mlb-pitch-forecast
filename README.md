@@ -41,6 +41,7 @@ The frozen model is served as a free JSON API at **https://mlb-pitch-forecast.ve
 
 - `GET /api/predict`: model info, the date the data runs through, and an example request with its answer.
 - `POST /api/predict`: one pitch about to be thrown. Required fields: `pitcher`, `batter` (MLBAM ids), `stand`, `p_throws` (`"L"`/`"R"`), `starter`, `balls`, `strikes`, `outs`, `on_1b`, `on_2b`, `on_3b`, `inning`, `top`, `score_diff` (fielding side minus batting side), `pitch_number` (in the plate appearance), `tto` (times this batter has faced the pitcher today, this one included), `at_bat`. Optional: `game_pitches` (this pitcher's earlier pitches today, in order: `type`, `speed`, `zone`, `description`, `balls`, `strikes`, `stand`, `at_bat`), `batter_game_pitches` (pitches the batter has seen today), `pa_prev` (the previous pitch of this plate appearance when another pitcher threw it).
+- A malformed or impossible request (a missing field, 4 balls, 3 outs, text where a number belongs) answers 400 with the reason.
 - The answer: probabilities for the nine classes, the most likely class, and whether the pitcher and batter are known to the model.
 
 The features are rebuilt exactly as in training; the build gate checks this on 460 real pitches (no feature differs, largest probability difference 2e-16).
