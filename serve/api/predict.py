@@ -90,6 +90,13 @@ def artifacts():
     return _cache
 
 
+def _whole(v, name):
+    """A whole number: 2, 2.0 and "2" pass; 1.7 and true are refused instead of being cut to 1."""
+    if isinstance(v, bool) or (isinstance(v, float) and not v.is_integer()):
+        raise ValueError(f"{name} must be a whole number")
+    return int(v)
+
+
 def clean(req):
     """Coerce types; raise ValueError on anything malformed."""
     missing = [k for k in INT_FIELDS + BOOL_FIELDS + ("stand", "p_throws") if k not in req]
@@ -97,7 +104,7 @@ def clean(req):
         raise ValueError(f"missing fields: {missing}")
     out = dict(req)
     for k in INT_FIELDS:
-        out[k] = int(req[k])
+        out[k] = _whole(req[k], k)
     for k in BOOL_FIELDS:
         if not isinstance(req[k], bool):
             raise ValueError(f"{k} must be true or false")
@@ -118,12 +125,16 @@ def clean(req):
         raise ValueError("pa_prev must be null or a pitch object")
     for p in req.get("game_pitches", []):
         for k in ("balls", "strikes", "at_bat"):
-            p[k] = int(p[k])
+            p[k] = _whole(p[k], f"game_pitches {k}")
+        if not (0 <= p["balls"] <= 3 and 0 <= p["strikes"] <= 2):
+            raise ValueError("each game pitch needs balls 0-3 and strikes 0-2")
         if p.get("stand") not in ("L", "R"):
             raise ValueError("each game pitch needs stand L or R")
     for k in ("pitcher_pitches_other_games_today", "batter_pitches_other_games_today"):
         if k in req:
-            out[k] = int(req[k])
+            out[k] = _whole(req[k], k)
+            if out[k] < 0:
+                raise ValueError(f"{k} cannot be negative")
     return out
 
 

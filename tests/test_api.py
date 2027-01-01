@@ -77,10 +77,17 @@ PITCH = {"type": "FF", "balls": 0, "strikes": 0, "stand": "R", "at_bat": 42}
     example(game_pitches=[{k: v for k, v in PITCH.items() if k != "type"}]),
     example(game_pitches=[{**PITCH, "at_bat": float("inf")}]),
     example(pa_prev={"type": "PO"}), example(pa_prev=3),
+    example(balls=1.7), example(outs=True), example(game_pitches=[{**PITCH, "balls": -1}]),
+    example(game_pitches=[{**PITCH, "strikes": 3}]), example(game_pitches=[{**PITCH, "balls": 0.5}]),
+    example(pitcher_pitches_other_games_today=-1), example(batter_pitches_other_games_today=1.5),
 ], ids=lambda b: b.decode() if isinstance(b, bytes) else str({k: v for k, v in b.items() if api.EXAMPLE.get(k) != v})[:60])
 def test_bad_input_is_400(url, body):
     code, a = call(url, body)
     assert code == 400 and a["error"], (code, a)
+
+
+def test_whole_numbers_written_another_way_still_pass(url):
+    assert call(url, example(balls=1.0, outs="1")) == call(url, example())
 
 
 def test_too_large_is_413(url):
